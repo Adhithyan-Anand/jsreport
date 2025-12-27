@@ -9,7 +9,7 @@ pipeline {
 
     stages {
 
-        stage('Check Docker') {
+        stage('Verify Docker') {
             steps {
                 sh 'docker --version'
             }
@@ -21,21 +21,20 @@ pipeline {
             }
         }
 
-        stage('Stop Existing Container (if any)') {
+        stage('Stop Existing Container') {
             steps {
                 sh '''
                 if [ "$(docker ps -aq -f name=${APP_NAME})" ]; then
-                    echo "Stopping existing container..."
                     docker stop ${APP_NAME} || true
                     docker rm ${APP_NAME} || true
                 else
-                    echo "No existing container found"
+                    echo "No existing container"
                 fi
                 '''
             }
         }
 
-        stage('Run jsreport Container') {
+        stage('Run jsreport') {
             steps {
                 sh """
                 docker run -d \
@@ -51,10 +50,7 @@ pipeline {
 
     post {
         success {
-            echo "✅ jsreport deployed successfully on port ${PORT}"
-        }
-        failure {
-            echo "❌ Deployment failed. Check logs."
+            echo "jsreport deployed on port ${PORT}"
         }
     }
 }
